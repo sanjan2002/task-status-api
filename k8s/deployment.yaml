@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: task-status-api
+  labels:
+    app: task-status-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: task-status-api
+  template:
+    metadata:
+      labels:
+        app: task-status-api
+    spec:
+      containers:
+        - name: task-status-api
+          image: task-status-api:latest
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: task-status-api-config
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
